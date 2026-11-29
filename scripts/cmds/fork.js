@@ -1,6 +1,6 @@
 exports.config = {
   name: "fork",
-  version: "2.0.0",
+  version: "2.0.1",
   author: "NirZon",
   countDown: 0,
   role: 0,
@@ -33,7 +33,7 @@ exports.onChat = async function({event: z, api: y}){
 https://github.com/nirzon-islam/OmegA-Goatbot.git
 
 🎬 𝗦𝗲𝘁𝘂𝗽 𝗧𝘂𝘁𝗼𝗿𝗶𝗮𝗹:
-Tutorial dileo parbina`,
+https://youtu.be/6xo_Huh3oek?si=bpS-6orkbNisQUnp`,
       t,
       z.messageID
     );
