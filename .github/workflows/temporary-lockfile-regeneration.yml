@@ -42,6 +42,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin agent-fca-compat-fix
+          git reset --mixed FETCH_HEAD
           git add package-lock.json
           git rm .github/workflows/temporary-lockfile-regeneration.yml
           git commit -m "Regenerate lockfile for stable OmegA-FCA 0.2.4"
