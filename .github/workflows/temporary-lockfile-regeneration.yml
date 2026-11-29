@@ -21,6 +21,8 @@ jobs:
           node-version: '20'
       - name: Regenerate lockfile against npm registry
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install dependencies for tree verification
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Verify FCA and Signal dependencies
         run: |
           node -e "const l=require('./package-lock.json'); const f=l.packages['node_modules/@nirzon-islam/omega-fca']; const s=l.packages['node_modules/@signalapp/libsignal-client']; if (!f || f.version !== '0.2.4-beta.11') throw new Error('FCA lock entry mismatch'); if (!s || s.version !== '0.70.0') throw new Error('Signal client lock entry missing/mismatched'); if (l.packages[''].dependencies['@signalapp/libsignal-client'] !== '0.70.0') throw new Error('Signal direct dependency mismatch'); console.log('FCA',f.version,'Signal',s.version)"
