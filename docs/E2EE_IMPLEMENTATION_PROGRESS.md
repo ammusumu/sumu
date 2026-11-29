@@ -1,56 +1,39 @@
 # Messenger E2EE Implementation Progress
 
-**Status:** Not started — 0/3 major steps complete  
-**Last updated:** 2026-11-26
+**Status:** Integrated; live inbound DM receive/decrypt confirmed. Outgoing encrypted reply and full feature acceptance remain separately tracked.  
+**Last updated:** 2026-11-29
 
-## Scope and constraints
+## Current integration
 
-- Implement real native Messenger end-to-end encryption (E2EE), not a placeholder or simulated encryption layer.
-- Use `@eryxenx/fca@1.3.5` as the compatibility/reference implementation and verify its actual behavior before adapting.
-- No manually configured E2EE environment variables.
-- Keep the existing working branches; do not create branches and do not commit to `main`.
-- Do not modify `config.json`.
-- Preserve existing login, MQTT, Humanizer, command handling, and multi-account behavior.
-- Device identity and cryptographic state must persist safely across restarts/redeploys; verify the actual storage guarantees before claiming persistence.
+- GoatBot loads `@nirzon-islam/omega-fca` through `bot/login/fcaProvider.js`.
+- E2EE is opt-in through `config.json` → `e2ee.enable`; the checked-in default is `false` (MQTT-only).
+- When enabled, GoatBot provisions an account-scoped local identity automatically. No manually supplied Signal key/device environment variables are required.
+- Identity path: `data/e2ee/<facebook-account-id>/identity.json`. Preserve the account directory across restarts/redeploys and never share it between accounts.
+- E2EE events are handled without the ordinary Graph API thread-info lookup, which is not available for E2EE threads. The event handler supplies safe default thread/user data instead.
 
-## Existing working branches
+## Evidence-based progress
 
-| Repository | Branch |
-|---|---|
-| `octopusworldpro-web/OmegA-FCA-test` | `feature/release-0.2.3-beta.3` |
-| `nirzon-islam/OmegA-Goatbot` | `agent-fca-compat-fix` |
+| Area | Status | Evidence / boundary |
+|---|---|---|
+| 1. Native E2EE core | Implemented in OmegA-FCA source | Signal/libsignal identity, session and store integration has offline test coverage; FCA beta.9 Node 20/22 CI passed. This alone is not live Messenger acceptance. |
+| 2. Messenger E2EE features | Partially live-verified | A Railway test deployment running OmegA-FCA `0.2.4-beta.9` received and decrypted an incoming E2EE Inbox DM. Broader group/media/receipt behavior must be assessed per feature; do not infer all feature coverage from one DM. |
+| 3. GoatBot integration and verification | Integration present; inbound path confirmed | The live inbound sequence reached `FCA_INBOX_CALLBACK_INVOKED` and `E2EE_MESSAGE_EMITTED`. This confirms FCA event delivery into the integration path, not successful outgoing reply. |
 
-## Implementation steps
+**Confirmed live inbound sequence (2026-11-29):**
 
-### 1. Native E2EE core in OmegA-FCA
-- Implement the Signal Protocol-compatible cryptographic foundation.
-- Automatically create/register device identity and required keys.
-- Persist encrypted private key material and device state.
-- Support session creation, restoration, and key rotation.
-- Remove the requirement for manually supplied E2EE environment variables.
+`NOISE_MESSAGE_RECEIVED` → `E2EE_DECRYPT_SUCCEEDED` → `E2EE_TRANSPORT_DECODED` → `FCA_INBOX_CALLBACK_INVOKED` → `E2EE_MESSAGE_EMITTED`
 
-### 2. Messenger E2EE feature coverage in OmegA-FCA
-- Implement encrypted 1:1 messaging.
-- Implement Group Sender Keys / SKDM and encrypted group messaging.
-- Implement encrypted group media (including image/video flows).
-- Implement E2EE mark-read and receipt actions.
-- Add meaningful tests against real protocol behavior and failure cases.
+This is a confirmed incoming E2EE receive/decrypt and FCA event-emission success. Do not label the entire E2EE path “not started” or “unverified”.
 
-### 3. OmegA-GoatBot integration and end-to-end verification
-- Initialize E2EE automatically through the FCA provider.
-- Preserve login, MQTT, Humanizer, commands, and existing bot behavior.
-- Verify account/device isolation and state persistence across restarts/redeploys.
-- Run repository CI and inspect Railway deployment/runtime logs.
-- Confirm that Messenger E2EE actually initializes and works; an online service alone is not proof of completion.
+## Remaining verification
 
-## Progress tracking
+- **Outgoing encrypted reply:** the captured beta.9 live run failed while retrieving the Messenger PreKey bundle for the recipient device. The later FCA optional One-Time PreKey-container parser fix has regression-test and CI coverage, but a post-fix live Messenger reply has not yet been confirmed.
+- **Current main dependency:** `package-lock.json` resolves `@nirzon-islam/omega-fca@0.2.3`. The beta.9 Railway observation and later beta.11 parser fix must not be presented as validation of this currently locked main dependency.
+- Verify a real authorized Messenger reply after the corrected FCA package is installed; then record the exact deployed package version and runtime evidence.
+- Validate other E2EE capabilities independently (group messaging, media, receipts, restart/session recovery). A successful inbound text DM does not prove all of them.
 
-| Step | Status |
-|---|---|
-| 1. Native E2EE core | Not started |
-| 2. Messenger E2EE features | Not started |
-| 3. GoatBot integration and verification | Not started |
+## Safety and maintenance
 
-**Overall progress: 0/3 (0%).**
-
-Update this document only when code changes and validation provide evidence for a completed step. Do not mark a step complete based on plans, stubs, or unverified claims.
+- Keep E2EE identity/session data persistent and account-scoped. Never delete or regenerate existing identity material as a troubleshooting shortcut.
+- Do not log cookies, CAT/ICDC tokens, Signal keys, signatures, ciphertext, or raw encrypted payloads.
+- Do not claim full production readiness from source presence, unit tests, package installation, CI, or deployment success alone. Record each live capability only when its own authorized runtime test succeeds.
