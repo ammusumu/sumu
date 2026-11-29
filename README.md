@@ -265,7 +265,9 @@ The following is a reference for commonly used settings. Keep the actual structu
 
 ### 🔐 Encrypted messaging (E2EE)
 
-Messenger E2EE transport is not currently integrated or supported by this GoatBot/FCA setup. The bot uses the standard OmegA-FCA login and MQTT event flow; no E2EE configuration block or Signal-runtime environment variables are required. E2EE messages may be excluded from features that depend on ordinary thread metadata or read receipts.
+Messenger E2EE is integrated through OmegA-FCA and the GoatBot event handler. It is opt-in: set `e2ee.enable` to `true` in `config.json` to initialize the local Signal identity/runtime; the checked-in default is `false` (MQTT-only). No manually supplied Signal key/device environment variables are required. GoatBot handles E2EE events without querying ordinary Graph API thread metadata, which is unavailable for E2EE threads; standard read-receipt handling is skipped for E2EE events.
+
+**Live validation boundary (2026-11-29):** a Railway test deployment running OmegA-FCA `0.2.4-beta.9` successfully received and decrypted an incoming E2EE Inbox DM and emitted it through the FCA Inbox callback/event path. The outgoing encrypted reply was still failing at Messenger PreKey bundle retrieval in that captured run. A later optional One-Time PreKey-container parser fix has regression-test/CI coverage, but post-fix live reply acceptance has not yet been confirmed. The current `main` lockfile resolves OmegA-FCA `0.2.3`, so the beta.9 live result must not be represented as validation of the currently locked main dependency.
 
 ### 🧪 OmegA-FCA integration
 
@@ -274,7 +276,7 @@ This branch uses **`@nirzon-islam/omega-fca` as its only supported FCA provider*
 - Install with `npm install`; the dependency is declared in `package.json`.
 - The bot loads OmegA-FCA directly through `bot/login/fcaProvider.js`.
 - Normal login does not require any FCA-specific environment variables.
-- Messenger E2EE transport is not part of the currently supported integration.
+- Messenger E2EE integration is available when `e2ee.enable` is explicitly enabled; see the live-validation boundary above.
 
 <blockquote>
 <strong>⚠️ Validation:</strong> Passing source and unit tests does not replace an authorized live Facebook login/MQTT test on Railway or a VPS.
