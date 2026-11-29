@@ -1,0 +1,35 @@
+name: Temporary lockfile regeneration
+on:
+  push:
+    branches:
+      - agent-fca-compat-fix
+    paths:
+      - .github/workflows/temporary-lockfile-regeneration.yml
+permissions:
+  contents: write
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent-fca-compat-fix
+          token: ${{ github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Regenerate lockfile against npm registry
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify FCA dependency and lockfile consistency
+        run: |
+          node -e "const l=require('./package-lock.json'); const p=l.packages['node_modules/@nirzon-islam/omega-fca']; if (!p || p.version !== '0.2.4-beta.11') throw new Error('FCA lock entry not beta.11'); if (!p.dependencies || !p.dependencies['@signalapp/libsignal-client']) throw new Error('Signal dependency not recorded'); console.log('FCA',p.version,'Signal dependency',p.dependencies['@signalapp/libsignal-client'])"
+          npm ls @nirzon-islam/omega-fca --depth=0
+      - name: Remove temporary workflow and commit regenerated lock
+        run: |
+          rm .github/workflows/temporary-lockfile-regeneration.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json .github/workflows/temporary-lockfile-regeneration.yml
+          git commit -m "Regenerate agent FCA branch lockfile"
+          git push origin agent-fca-compat-fix
