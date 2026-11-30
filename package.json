@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@nirzon-islam/omega-fca": "^0.2.4",
+    "@signalapp/libsignal-client": "0.70.0",
     "axios": "^1.4.0",
     "bcrypt": "^5.0.0",
     "body-parser": "^1.20.1",
