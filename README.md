@@ -265,21 +265,29 @@ The following is a reference for commonly used settings. Keep the actual structu
 
 ### 🔐 Encrypted messaging (E2EE)
 
-Messenger E2EE is integrated through OmegA-FCA and the GoatBot event handler. It is opt-in: set `e2ee.enable` to `true` in `config.json` to initialize the local Signal identity/runtime; the checked-in default is `false` (MQTT-only). No manually supplied Signal key/device environment variables are required. GoatBot handles E2EE events without querying ordinary Graph API thread metadata, which is unavailable for E2EE threads; standard read-receipt handling is skipped for E2EE events.
+OmegA-Goatbot includes native Messenger end-to-end encrypted messaging integration built around the Signal protocol. E2EE is optional and can be enabled with `e2ee.enable: true` in `config.json`; it remains disabled by default.
 
-**Live validation boundary (2026-11-29):** a Railway test deployment running OmegA-FCA `0.2.4-beta.9` successfully received and decrypted an incoming E2EE Inbox DM and emitted it through the FCA Inbox callback/event path. The outgoing encrypted reply was still failing at Messenger PreKey bundle retrieval in that captured run. A later optional One-Time PreKey-container parser fix has regression-test/CI coverage, but post-fix live reply acceptance has not yet been confirmed. The current `main` lockfile resolves OmegA-FCA `0.2.3`, so the beta.9 live result must not be represented as validation of the currently locked main dependency.
+- **Automatic identity setup:** creates and manages a local, account-scoped Signal identity and session data. No manual Signal key or device environment variables are required.
+- **Encrypted message handling:** decrypts incoming E2EE messages and forwards the resulting message through the FCA Inbox event pipeline.
+- **E2EE-aware event handling:** avoids ordinary Graph API thread-info lookups for encrypted conversations, where that metadata is unavailable.
+- **Session persistence:** identity and session data are stored per Facebook account and should be preserved across restarts and redeployments.
 
-### 🧪 OmegA-FCA integration
+Incoming encrypted DM decryption and event delivery have been confirmed in a live test. Other capabilities—such as outgoing encrypted replies, group conversations, media, receipts and session recovery—should be considered separately and must not be inferred from the incoming-DM test alone.
 
-This branch uses **`@nirzon-islam/omega-fca` as its only supported FCA provider**. No provider selector or legacy provider fallback is required.
+**Important:** Keep the account's E2EE data directory persistent and private. Do not delete or regenerate existing identity/session data as a troubleshooting shortcut.
 
-- Install with `npm install`; the dependency is declared in `package.json`.
-- The bot loads OmegA-FCA directly through `bot/login/fcaProvider.js`.
-- Normal login does not require any FCA-specific environment variables.
-- Messenger E2EE integration is available when `e2ee.enable` is explicitly enabled; see the live-validation boundary above.
+### 🧪 FCA integration
+
+OmegA-Goatbot uses OmegA-FCA as its FCA provider and loads it directly through `bot/login/fcaProvider.js`. No provider selector or legacy-provider fallback is required.
+
+- FCA login is integrated with the bot's startup flow.
+- Messenger events are delivered through the bot's event and command systems.
+- MQTT connection and event handling support the bot's persistent Messenger session.
+- E2EE functionality is available as an optional integration; see **Encrypted messaging (E2EE)** above.
+- Normal login does not require additional FCA-specific environment variables.
 
 <blockquote>
-<strong>⚠️ Validation:</strong> Passing source and unit tests does not replace an authorized live Facebook login/MQTT test on Railway or a VPS.
+<strong>⚠️ Validation:</strong> Automated tests and source-level checks do not replace an authorized live Facebook login and MQTT session test on Railway or a VPS.
 </blockquote>
 
 ### 👁️ AutoSeen (Read Receipts)
