@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="dashboard/images/OmegA-Goatbot_Neon%20Duo.png" alt="OmegA GoatBot — Neon Duo" width="100%" />
+<img src="dashboard/images/OmegA-Goatbot_Neon%20Duo.png" alt="OmegA GoatBot — Neon Duo" width="70%" />
 
 <br/>
 
