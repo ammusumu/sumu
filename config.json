@@ -12,8 +12,8 @@
   "antiInbox": false,
   "language": "en",
   "notesLanguage": "change language using ISO 639-1 code",
-  "nickNameBot": "~ᥫ᭡ 𝐎ᴍᴇɢ𝐀 💜",
-  "prefix": "-",
+  "nickNameBot": "~ᥫ᭡ 𝐒𝐀 𝐃𝐈 𝐀𝐁𝐁𝐔 💜",
+  "prefix": "?",
   "enableTypingIndicator": true,
   "notesTypingIndicator": "true = show 'is typing...' for the humanizer delay before replying | false = reply instantly, no typing shown",
   "humanizer": {
@@ -37,7 +37,7 @@
     "ignoreCommand": []
   },
   "adminBot": [
-    "61596190204257",
+    "61569092843763",
     ""
   ],
   "reactUnsend": {
