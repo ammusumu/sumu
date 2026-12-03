@@ -1,7 +1,1 @@
-🍪 FACEBOOK LOGIN COOKIES
-
-Bot-কে তোমার Facebook অ্যাকাউন্ট দিয়ে চালাতে চাইলে এখানে Facebook Login Cookie পেস্ট করো।
-
-🤖 চাইলে Deploy করার পর Agent-এর মাধ্যমেও Cookie দেওয়া যাবে—যদি সেই অপশনটি চালু থাকে।
-
-🔒 সতর্কতা: Cookie কখনো কারও সঙ্গে শেয়ার করবে না। এটি তোমার Facebook Password-এর মতোই গোপনীয়।
+datr=J2wRa0Sqn7Qa3J10hdSgUTmS; sb=J2wRa9xXiOVFHjbDJ7XKSkyT; m_pixel_ratio=3; wd=403x882; c_user=61597148212855; xs=37%3ACBkT9TE_MV4_Sg%3A2%3A1796304081%3A-1%3A-1; fr=0dm3pbi6wUmE3UGl8.AWdlU8GgYG7rRp3j67FEl09hYMicxiosLpN2ae7zko8S12t7WOk.BrEWwn..AAA.0.0.BrEWzh.AWe5BejrqsSkOUpI4bHgCiTreos; locale=en_US; pas=61597148212855%3ATZEW3aagCf; wl_cbv=v2%3Bclient_version%3A3379%3Btimestamp%3A1796304098; fbl_st=101437340%3BT%3A29938401; vpd=v1%3B728x402x3
